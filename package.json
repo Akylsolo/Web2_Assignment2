@@ -1,0 +1,14 @@
+{
+  "name": "wt2-21-muratbek",
+  "version": "2.0.0",
+  "description": "Web Technologies 2 Assignment 2 - Variant 21: Coworking and Meeting Rooms (Express 5 + EJS MVC)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}
