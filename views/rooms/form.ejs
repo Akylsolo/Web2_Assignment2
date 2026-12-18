@@ -1,0 +1,219 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <div class="page-header">
+    <h2><%= mode === 'edit' ? 'Edit Room' : 'Add New Room' %></h2>
+    <a href="<%= mode === 'edit' ? '/rooms/' + room.id : '/rooms' %>" class="btn btn-secondary">
+      Cancel
+    </a>
+  </div>
+
+  <% const errorEntries = Object.entries(errors || {}); %>
+  <% if (errorEntries.length > 0 || formError) { %>
+    <div class="error-summary" role="alert">
+      <h3><%= formError || 'Please fix the errors below:' %></h3>
+      <% if (errorEntries.length > 0) { %>
+        <ul>
+          <% errorEntries.forEach(([field, msg]) => { %>
+            <li><strong><%= field %>:</strong> <%= msg %></li>
+          <% }); %>
+        </ul>
+      <% } %>
+    </div>
+  <% } %>
+
+  <form method="POST" action="<%= action %>" class="form-grid">
+    <div class="form-group">
+      <label for="roomNumber">Room Number</label>
+      <input
+        id="roomNumber"
+        name="roomNumber"
+        type="text"
+        value="<%= room.roomNumber ?? '' %>"
+        minlength="<%= schema.roomNumber.min %>"
+        maxlength="<%= schema.roomNumber.max %>"
+        class="<%= errors.roomNumber ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Unique identifier, e.g. A-101 (2–20 chars)</span>
+      <% if (errors.roomNumber) { %>
+        <span class="field-error"><%= errors.roomNumber %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="name">Room Name</label>
+      <input
+        id="name"
+        name="name"
+        type="text"
+        value="<%= room.name ?? '' %>"
+        minlength="<%= schema.name.min %>"
+        maxlength="<%= schema.name.max %>"
+        class="<%= errors.name ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Display name (2–120 chars)</span>
+      <% if (errors.name) { %>
+        <span class="field-error"><%= errors.name %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="roomType">Room Type</label>
+      <select
+        id="roomType"
+        name="roomType"
+        class="<%= errors.roomType ? 'input-error' : '' %>"
+        required
+      >
+        <option value="" <%= !room.roomType ? 'selected' : '' %>>-- Select room type --</option>
+        <% roomTypes.forEach((type) => { %>
+          <option value="<%= type %>" <%= room.roomType === type ? 'selected' : '' %>>
+            <%= roomTypeLabels[type] || type %>
+          </option>
+        <% }); %>
+      </select>
+      <% if (errors.roomType) { %>
+        <span class="field-error"><%= errors.roomType %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select
+        id="status"
+        name="status"
+        class="<%= errors.status ? 'input-error' : '' %>"
+        required
+      >
+        <option value="" <%= !room.status ? 'selected' : '' %>>-- Select status --</option>
+        <% roomStatuses.forEach((st) => { %>
+          <option value="<%= st %>" <%= room.status === st ? 'selected' : '' %>>
+            <%= roomStatusLabels[st] || st %>
+          </option>
+        <% }); %>
+      </select>
+      <% if (errors.status) { %>
+        <span class="field-error"><%= errors.status %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="capacity">Capacity (seats)</label>
+      <input
+        id="capacity"
+        name="capacity"
+        type="number"
+        value="<%= room.capacity ?? '' %>"
+        min="<%= schema.capacity.min %>"
+        max="<%= schema.capacity.max %>"
+        step="1"
+        class="<%= errors.capacity ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Whole integer between <%= schema.capacity.min %> and <%= schema.capacity.max %></span>
+      <% if (errors.capacity) { %>
+        <span class="field-error"><%= errors.capacity %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="hourlyRate">Hourly Rate (KZT)</label>
+      <input
+        id="hourlyRate"
+        name="hourlyRate"
+        type="number"
+        value="<%= room.hourlyRate ?? '' %>"
+        min="<%= schema.hourlyRate.min %>"
+        max="<%= schema.hourlyRate.max %>"
+        step="0.01"
+        class="<%= errors.hourlyRate ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Between <%= schema.hourlyRate.min %> and <%= schema.hourlyRate.max %> KZT</span>
+      <% if (errors.hourlyRate) { %>
+        <span class="field-error"><%= errors.hourlyRate %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="floor">Floor</label>
+      <input
+        id="floor"
+        name="floor"
+        type="number"
+        value="<%= room.floor ?? '' %>"
+        min="<%= schema.floor.min %>"
+        max="<%= schema.floor.max %>"
+        step="1"
+        class="<%= errors.floor ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Floor <%= schema.floor.min %>–<%= schema.floor.max %></span>
+      <% if (errors.floor) { %>
+        <span class="field-error"><%= errors.floor %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="availableFrom">Available From</label>
+      <input
+        id="availableFrom"
+        name="availableFrom"
+        type="date"
+        value="<%= room.availableFrom ?? '' %>"
+        min="<%= schema.availableFrom.min %>"
+        max="<%= schema.availableFrom.max %>"
+        class="<%= errors.availableFrom ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Date between <%= schema.availableFrom.min %> and <%= schema.availableFrom.max %></span>
+      <% if (errors.availableFrom) { %>
+        <span class="field-error"><%= errors.availableFrom %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group form-group-full">
+      <label for="amenities">Amenities (optional)</label>
+      <input
+        id="amenities"
+        name="amenities"
+        type="text"
+        value="<%= room.amenities ?? '' %>"
+        maxlength="<%= schema.amenities.max %>"
+        class="<%= errors.amenities ? 'input-error' : '' %>"
+      >
+      <span class="hint">Up to <%= schema.amenities.max %> characters</span>
+      <% if (errors.amenities) { %>
+        <span class="field-error"><%= errors.amenities %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group form-group-full">
+      <label for="description">Description (optional)</label>
+      <textarea
+        id="description"
+        name="description"
+        rows="3"
+        maxlength="<%= schema.description.max %>"
+        class="<%= errors.description ? 'input-error' : '' %>"
+      ><%= room.description ?? '' %></textarea>
+      <span class="hint">Up to <%= schema.description.max %> characters</span>
+      <% if (errors.description) { %>
+        <span class="field-error"><%= errors.description %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group-full actions-row">
+      <button type="submit" class="btn btn-primary">
+        <%= mode === 'edit' ? 'Save Changes' : 'Create Room' %>
+      </button>
+      <a href="<%= mode === 'edit' ? '/rooms/' + room.id : '/rooms' %>" class="btn btn-secondary">
+        Cancel
+      </a>
+    </div>
+  </form>
+</section>
+
+<%- include('../partials/footer') %>
