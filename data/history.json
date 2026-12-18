@@ -119,5 +119,29 @@
       "categoryLabel": "Peak"
     },
     "createdAt": "2026-12-14T13:27:42.409Z"
+  },
+  {
+    "id": "d59057b9-e07c-4395-a3c9-3df5cb5dfe4c",
+    "input": {
+      "hourlyRate": 3800,
+      "startTime": "09:00",
+      "endTime": "12:00",
+      "memberType": "member",
+      "equipment": "none"
+    },
+    "result": {
+      "hours": 3,
+      "peakHours": 3,
+      "offPeakHours": 0,
+      "baseRoomCost": 11400,
+      "peakSurcharge": 2280,
+      "discountRate": 0.2,
+      "discountAmount": 2736,
+      "equipmentFee": 0,
+      "total": 10944,
+      "category": "peak",
+      "categoryLabel": "Peak"
+    },
+    "createdAt": "2026-12-18T16:39:28.997Z"
   }
 ]
