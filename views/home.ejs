@@ -1,0 +1,83 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <h2>Variant 21: Coworking and Meeting Rooms</h2>
+  <p>
+    Manage coworking desks, focus pods, meeting rooms, and conference halls with full CRUD
+    operations, search/filter/sort, and the Assignment 1 booking cost calculator integrated into an
+    Express 5 MVC architecture.
+  </p>
+
+  <div class="summary-grid">
+    <div class="stat-box">
+      <span class="stat-label">Total Spaces</span>
+      <span class="stat-value"><%= stats.total %></span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Available Now</span>
+      <span class="stat-value"><%= stats.available %></span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Occupied</span>
+      <span class="stat-value"><%= stats.occupied %></span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-label">Maintenance</span>
+      <span class="stat-value"><%= stats.maintenance %></span>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <a href="/rooms" class="btn btn-primary">Browse All Rooms</a>
+    <a href="/rooms/new" class="btn btn-secondary">Add New Room</a>
+    <a href="/calculator" class="btn btn-secondary">Open Cost Calculator</a>
+    <a href="/about" class="btn btn-secondary">About Project</a>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Featured Spaces</h3>
+  <% if (featuredRooms.length === 0) { %>
+    <p class="muted">No rooms found in the directory yet.</p>
+  <% } else { %>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Room #</th>
+            <th>Name</th>
+            <th>Type</th>
+            <th>Capacity</th>
+            <th>Rate / Hour</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% featuredRooms.forEach((room) => { %>
+            <tr>
+              <td><strong><%= room.roomNumber %></strong></td>
+              <td><%= room.name %></td>
+              <td><span class="badge badge-type"><%= roomTypeLabels[room.roomType] || room.roomType %></span></td>
+              <td><%= room.capacity %> seats</td>
+              <td><%= room.hourlyRate %> KZT</td>
+              <td><span class="badge badge-<%= room.status %>"><%= roomStatusLabels[room.status] || room.status %></span></td>
+              <td><a href="/rooms/<%= room.id %>" class="btn btn-secondary btn-sm">Details</a></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</section>
+
+<section class="card">
+  <h3>JSON API Endpoints</h3>
+  <ul class="rules-list">
+    <li><code>GET <a href="/api/rooms">/api/rooms</a></code> — List rooms (supports <code>?q=</code>, <code>?roomType=</code>, <code>?sort=</code>, <code>?order=</code>)</li>
+    <li><code>GET /api/rooms/:id</code> — Single room details or 404 JSON</li>
+    <li><code>GET <a href="/api/calculate?hourlyRate=5000&amp;startTime=08:00&amp;endTime=11:00&amp;memberType=member&amp;equipment=projector">/api/calculate</a></code> — Assignment 1 booking cost calculator JSON endpoint</li>
+  </ul>
+</section>
+
+<%- include('partials/footer') %>

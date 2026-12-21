@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <h2>About This Application</h2>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th>Student Name</th><td>Muratbek Akyl</td></tr>
+        <tr><th>Group</th><td>SE 2523</td></tr>
+        <tr><th>Course</th><td>Web Technologies 2 (Back End) — WT (B) 1208</td></tr>
+        <tr><th>Assignment</th><td>Assignment 2: Web Application Architecture with Express 5 &amp; EJS</td></tr>
+        <tr><th>Variant</th><td>21 — Coworking and Meeting Rooms</td></tr>
+        <tr><th>Business Rule</th><td>Room numbers (<code>roomNumber</code>) must be unique across all spaces (case-insensitive); duplicates return <code>409 Conflict</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions-row">
+    <a href="/rooms" class="btn btn-primary">Browse Rooms</a>
+    <a href="/calculator" class="btn btn-secondary">Booking Cost Calculator</a>
+    <a href="/" class="btn btn-secondary">Home</a>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

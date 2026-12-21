@@ -1,0 +1,55 @@
+<%- include('../partials/header') %>
+
+<section class="card">
+  <div class="page-header">
+    <div>
+      <h2><%= room.roomNumber %> — <%= room.name %></h2>
+      <p class="muted">
+        <span class="badge badge-type"><%= roomTypeLabels[room.roomType] || room.roomType %></span>
+        <span class="badge badge-<%= room.status %>"><%= roomStatusLabels[room.status] || room.status %></span>
+      </p>
+    </div>
+    <a href="/rooms" class="btn btn-secondary">Back to List</a>
+  </div>
+
+  <% if (flashMessage) { %>
+    <div class="alert-success" role="status"><%= flashMessage %></div>
+  <% } %>
+
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        <tr><th>Room ID (UUID)</th><td><code><%= room.id %></code></td></tr>
+        <tr><th>Room Number</th><td><strong><%= room.roomNumber %></strong></td></tr>
+        <tr><th>Room Name</th><td><%= room.name %></td></tr>
+        <tr><th>Room Type</th><td><%= roomTypeLabels[room.roomType] || room.roomType %></td></tr>
+        <tr><th>Status</th><td><%= roomStatusLabels[room.status] || room.status %></td></tr>
+        <tr><th>Capacity</th><td><%= room.capacity %> seats</td></tr>
+        <tr><th>Hourly Rate</th><td><%= room.hourlyRate %> KZT</td></tr>
+        <tr><th>Floor</th><td><%= room.floor %></td></tr>
+        <tr><th>Available From</th><td><%= room.availableFrom %></td></tr>
+        <tr><th>Amenities</th><td><%= room.amenities || '—' %></td></tr>
+        <tr><th>Description</th><td><%= room.description || '—' %></td></tr>
+        <tr><th>Created At</th><td><%= room.createdAt %></td></tr>
+        <tr><th>Updated At</th><td><%= room.updatedAt %></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="actions-row">
+    <a href="/calculator?prefillRate=<%= room.hourlyRate %>" class="btn btn-primary">
+      Calculate Booking Cost
+    </a>
+    <a href="/rooms/<%= room.id %>/edit" class="btn btn-secondary">Edit Room</a>
+    <form
+      method="POST"
+      action="/rooms/<%= room.id %>/delete"
+      class="inline-form"
+      data-confirm="Are you sure you want to permanently delete room <%= room.roomNumber %> (<%= room.name %>)?"
+    >
+      <button type="submit" class="btn btn-danger">Delete Room</button>
+    </form>
+  </div>
+</section>
+
+<%- include('../partials/footer') %>

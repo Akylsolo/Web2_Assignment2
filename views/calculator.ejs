@@ -1,0 +1,203 @@
+<%- include('partials/header') %>
+
+<section class="card">
+  <h2>Booking Cost Calculator (A1 Feature)</h2>
+  <p class="muted">
+    Calculate meeting room booking cost with peak-hour surcharges (09:00–18:00, &times;1.2),
+    membership discounts, and optional projector equipment.
+  </p>
+
+  <% const errorEntries = Object.entries(errors || {}); %>
+  <% if (errorEntries.length > 0) { %>
+    <div class="error-summary" role="alert">
+      <h3>Please fix the validation errors below:</h3>
+      <ul>
+        <% errorEntries.forEach(([field, msg]) => { %>
+          <li><strong><%= field %>:</strong> <%= msg %></li>
+        <% }); %>
+      </ul>
+    </div>
+  <% } %>
+
+  <form method="GET" action="/calculator" class="form-grid">
+    <div class="form-group">
+      <label for="hourlyRate">Hourly Rate (KZT)</label>
+      <input
+        id="hourlyRate"
+        name="hourlyRate"
+        type="number"
+        min="100"
+        max="1000000"
+        step="0.01"
+        value="<%= values.hourlyRate %>"
+        class="<%= errors.hourlyRate ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Allowed range: 100 – 1,000,000 KZT</span>
+      <% if (errors.hourlyRate) { %>
+        <span class="field-error"><%= errors.hourlyRate %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="memberType">Member Type</label>
+      <select
+        id="memberType"
+        name="memberType"
+        class="<%= errors.memberType ? 'input-error' : '' %>"
+        required
+      >
+        <option value="" <%= values.memberType === '' ? 'selected' : '' %>>-- Select member type --</option>
+        <option value="guest" <%= values.memberType === 'guest' ? 'selected' : '' %>>Guest (0% discount)</option>
+        <option value="member" <%= values.memberType === 'member' ? 'selected' : '' %>>Member (-20% discount)</option>
+        <option value="resident" <%= values.memberType === 'resident' ? 'selected' : '' %>>Resident (-40% discount)</option>
+      </select>
+      <% if (errors.memberType) { %>
+        <span class="field-error"><%= errors.memberType %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="startTime">Start Time</label>
+      <input
+        id="startTime"
+        name="startTime"
+        type="time"
+        value="<%= values.startTime %>"
+        class="<%= errors.startTime ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">24-hour format (00:00–23:59)</span>
+      <% if (errors.startTime) { %>
+        <span class="field-error"><%= errors.startTime %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group">
+      <label for="endTime">End Time</label>
+      <input
+        id="endTime"
+        name="endTime"
+        type="time"
+        value="<%= values.endTime %>"
+        class="<%= errors.endTime ? 'input-error' : '' %>"
+        required
+      >
+      <span class="hint">Minimum booking duration is 1 hour (60 minutes)</span>
+      <% if (errors.endTime) { %>
+        <span class="field-error"><%= errors.endTime %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group form-group-full">
+      <label for="equipment">Equipment</label>
+      <select
+        id="equipment"
+        name="equipment"
+        class="<%= errors.equipment ? 'input-error' : '' %>"
+        required
+      >
+        <option value="" <%= values.equipment === '' ? 'selected' : '' %>>-- Select equipment --</option>
+        <option value="none" <%= values.equipment === 'none' ? 'selected' : '' %>>None (+0 KZT)</option>
+        <option value="projector" <%= values.equipment === 'projector' ? 'selected' : '' %>>Projector (+1,000 KZT)</option>
+      </select>
+      <% if (errors.equipment) { %>
+        <span class="field-error"><%= errors.equipment %></span>
+      <% } %>
+    </div>
+
+    <div class="form-group-full actions-row">
+      <button type="submit" class="btn btn-primary">Calculate Cost</button>
+      <a href="/calculator" class="btn btn-secondary">Reset</a>
+    </div>
+  </form>
+</section>
+
+<% if (result) { %>
+  <section class="card">
+    <h3>Calculation Result</h3>
+    <p>
+      Time Window Category:
+      <span class="badge badge-<%= result.category %>"><%= result.categoryLabel %></span>
+    </p>
+
+    <div class="summary-grid">
+      <div class="stat-box">
+        <span class="stat-label">Total Hours</span>
+        <span class="stat-value"><%= result.hours %> h</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Peak Hours (09:00–18:00)</span>
+        <span class="stat-value"><%= result.peakHours %> h</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Member Discount</span>
+        <span class="stat-value">-<%= result.discountAmount %> KZT (<%= Math.round(result.discountRate * 100) %>%)</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Equipment Fee</span>
+        <span class="stat-value">+<%= result.equipmentFee %> KZT</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Total Cost</span>
+        <span class="stat-value"><%= result.total %> KZT</span>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <tbody>
+          <tr><th>Base Room Cost</th><td><%= result.baseRoomCost %> KZT</td></tr>
+          <tr><th>Peak Surcharge (+20%)</th><td>+<%= result.peakSurcharge %> KZT</td></tr>
+          <tr><th>Off-Peak Hours</th><td><%= result.offPeakHours %> h</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<section class="card">
+  <h3>Pricing Rules</h3>
+  <ul class="rules-list">
+    <li><strong>Peak hours (09:00–18:00):</strong> &times;1.2 multiplier on hours inside this window.</li>
+    <li><strong>Minimum booking:</strong> 1 hour (60 minutes).</li>
+    <li><strong>Member discounts:</strong> Guest 0%, Member &minus;20%, Resident &minus;40%.</li>
+    <li><strong>Equipment:</strong> Projector adds a flat +1,000 KZT fee.</li>
+  </ul>
+</section>
+
+<% if (recentHistory && recentHistory.length > 0) { %>
+  <section class="card">
+    <h3>Recent Calculations</h3>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Window</th>
+            <th>Duration</th>
+            <th>Rate</th>
+            <th>Member</th>
+            <th>Equipment</th>
+            <th>Category</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentHistory.forEach((item) => { %>
+            <tr>
+              <td><%= item.input.startTime %>–<%= item.input.endTime %></td>
+              <td><%= item.result.hours %> h (<%= item.result.peakHours %> h peak)</td>
+              <td><%= item.input.hourlyRate %> KZT</td>
+              <td><%= item.input.memberType %> (-<%= item.result.discountAmount %> KZT)</td>
+              <td><%= item.input.equipment %></td>
+              <td><span class="badge badge-<%= item.result.category %>"><%= item.result.categoryLabel %></span></td>
+              <td><strong><%= item.result.total %> KZT</strong></td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+<% } %>
+
+<%- include('partials/footer') %>
